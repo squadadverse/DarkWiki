@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkSide Family Wiki | RGB Edition</title>
+    <style>
+        :root {
+            --bg-darkest: #050505;
+            --bg-panel: #111111;
+            --text-main: #ffffff;
+            --text-muted: #b0b0b0;
+            --border-color: #333;
+            /* Основной красный акцент для статических элементов */
+            --accent-static: #d32f2f; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Живой переливающийся фон */
+        body {
+            background: linear-gradient(-45deg, #0a0a0a, #1c0b0b, #0b0f1c, #0a0a0a);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- RGB Animation Mixin --- */
+        @keyframes rgbFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 280px;
+            background-color: rgba(17, 17, 17, 0.95); /* Немного прозрачности */
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            padding: 20px;
+            overflow-y: auto;
+            top: 0;
+            left: 0;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-align: center;
+            margin-bottom: 40px;
+            /* Применяем RGB к лого */
+            background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+            background-size: 200% auto;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rgbFlow 5s linear infinite;
+            position: relative;
+        }
+        
+        .logo::after {
+            content: 'Family Wiki';
+            display: block;
+            font-size: 14px;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            -webkit-text-fill-color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+
+        .nav-links { list-style: none; }
+        .nav-links li { margin-bottom: 8px; }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            display: block;
+            padding: 12px;
+            border-radius: 6px;
+            transition: 0.3s;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden; /* Для эффекта волны */
+            background: transparent;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: inset 4px 0 0 var(--accent-static);
+        }
+        
+        /* Эффект волны при клике (Ripple) */
+        .ripple {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+
+        /* --- Main Content --- */
+        .main-content {
+            margin-left: 280px;
+            padding: 50px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* ИЗМЕНЕНО: Главный заголовок теперь по центру и с RGB переливом */
+        h1 { 
+            font-size: 42px; 
+            margin-bottom: 20px; 
+            border-bottom: 2px solid var(--border-color); 
+            padding-bottom: 15px; 
+            text-align: center; /* Центрирование */
+            
+            /* RGB эффект */
+            background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+            background-size: 200% auto;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rgbFlow 10s linear infinite;
+        }
+        
+        /* Применяем RGB к заголовкам разделов */
+        h2 { 
+            font-size: 28px; margin-top: 50px; margin-bottom: 25px;
+            background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+            background-size: 200% auto;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rgbFlow 10s linear infinite;
+            display: inline-block;
+        }
+        
+        h3 { font-size: 20px; margin-top: 20px; color: #fff; margin-bottom: 10px;}
+        p { margin-bottom: 15px; color: var(--text-muted); }
+
+        /* --- Интерактивные блоки (Карточки) --- */
+        /* Общий стиль для всех блоков, которые будут анимироваться */
+        .interactive-block {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* RGB свечение при наведении */
+        .interactive-block:hover {
+            transform: translateY(-5px) scale(1.01);
+            border-color: transparent;
+            box-shadow: 0 10px 20px -10px rgba(0,0,0,0.5);
+        }
+        
+        /* Трюк для RGB рамки при наведении */
+        .interactive-block:hover::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400%;
+            z-index: -1;
+            animation: rgbFlow 20s linear infinite;
+            border-radius: 14px;
+            opacity: 0.6;
+            filter: blur(5px);
+        }
+        .interactive-block:hover::after {
+             content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-panel);
+            z-index: -1;
+            border-radius: 12px;
+        }
+
+
+        /* --- Punishment System --- */
+        .punishment-system {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .punishment-box strong { color: var(--accent-static); }
+
+
+        /* --- Rules Styling --- */
+        .rule-block {
+            /* Наследует interactive-block */
+            border-left: 4px solid #444;
+        }
+        .rule-block.severe { border-left-color: #ff0000; }
+        
+        .rule-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .punishment-tag {
+            display: inline-block;
+            background: rgba(211, 47, 47, 0.2);
+            color: #ff6b6b;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-top: 10px;
+            font-weight: 700;
+            border: 1px solid rgba(211, 47, 47, 0.5);
+        }
+
+        /* --- Staff Tree --- */
+        .staff-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Роли теперь тоже интерактивные блоки */
+        .staff-role {
+            /* Наследует interactive-block */
+            display: flex;
+            flex-direction: column;
+            border-left: 6px solid;
+        }
+        
+        /* Цвета ролей оставляем статичными для четкости иерархии */
+        .role-king { border-left-color: #ffd700; } /* Gold */
+        .role-intern { border-left-color: #9c27b0; } /* Purple */
+        .role-gl { border-left-color: #2196f3; } /* Blue */
+        .role-st { border-left-color: #4caf50; } /* Green */
+
+        .nickname {
+            font-family: 'Consolas', monospace;
+            background: #000;
+            padding: 4px 8px;
+            border-radius: 6px;
+            margin-right: 8px;
+            color: #fff;
+            border: 1px solid #333;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+
+        /* --- Join Section --- */
+        .join-box {
+            text-align: center;
+            border: 2px dashed #444;
+            padding: 50px;
+            margin-top: 30px;
+            background: rgba(20, 20, 20, 0.5);
+            border-radius: 20px;
+        }
+        .join-box:hover {
+             border-color: var(--accent-static);
+             background: rgba(211, 47, 47, 0.05);
+        }
+
+
+        .btn {
+            display: inline-block;
+            position: relative;
+            background-color: #333;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 30px;
+            margin: 15px;
+            font-weight: bold;
+            transition: 0.3s;
+            overflow: hidden; /* Для ripple */
+            border: 2px solid transparent;
+             z-index: 1;
+        }
+        
+        /* RGB эффект для кнопок при наведении */
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            margin: -2px; /* Отрицательный отступ для рамки */
+            border-radius: inherit; /* Наследуем радиус */
+            background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400%;
+            animation: rgbFlow 10s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .btn:hover {
+             transform: translateY(-3px);
+             box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+             background-color: #000; /* Затемняем фон кнопки при наведении */
+        }
+        
+        .btn:hover::before {
+            opacity: 1;
+        }
+
+
+        .status-badge {
+            display: inline-block;
+            background: #4caf50;
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.9em;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+
+        /* --- Mobile Responsive --- */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 15px;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            h1 { font-size: 32px; }
+            .punishment-system { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="logo">DarkSide</div>
+        <ul class="nav-links">
+            <li><a href="#punishment" class="active ripple-link">Система наказаний</a></li>
+            <li><a href="#rules-gen" class="ripple-link">1. Общие положения</a></li>
+            <li><a href="#rules-com" class="ripple-link">2. Коммуникация</a></li>
+            <li><a href="#rules-rep" class="ripple-link">3. Репутация</a></li>
+            <li><a href="#rules-disc" class="ripple-link">4. Дисциплина</a></li>
+            <li><a href="#staff-reg" class="ripple-link">5. Регламент Staff</a></li>
+            <li><a href="#structure" class="ripple-link">Состав и Обязанности</a></li>
+            <li><a href="#join" class="ripple-link">Как вступить</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        
+        <header>
+            <h1>Устав DarkSide Family</h1>
+            <p style="font-size: 1.1em; text-align: center;">Официальный свод правил и структура семьи. <span style="color: var(--accent-static);">Незнание не освобождает от ответственности.</span></p>
+        </header>
+
+        <section id="punishment">
+            <h2>🚨 Система Наказаний</h2>
+            <div class="punishment-system">
+                <div class="punishment-box interactive-block">
+                    <h3>Варны (Предупреждения)</h3>
+                    <p><strong>3 Варна</strong> = Автоматический Кик из семьи.</p>
+                    <p>Срок действия варна: <strong>14 дней</strong>. При отсутствии нарушений снимается автоматически.</p>
+                </div>
+                <div class="punishment-box interactive-block" style="border-color: #ff0000; background: rgba(255, 0, 0, 0.05);">
+                    <h3 style="color: #ff4444;">ЧС (Черный Список)</h3>
+                    <p>Выдается за особо тяжкие нарушения. Это <strong>безвозвратный</strong> бан без права на возвращение.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="rules-gen">
+            <h2>Раздел 1. Общие положения и Безопасность</h2>
+            
+            <div class="rule-block severe interactive-block">
+                <span class="rule-title">1.1. Конфиденциальность</span>
+                <p>Запрещен слив инфы из приваток и докс (личные данные, фото, IP).</p>
+                <div class="punishment-tag">Наказание: Безвозвратный Кик + ЧС</div>
+            </div>
+
+            <div class="rule-block severe interactive-block">
+                <span class="rule-title">1.2. Вредоносный контент</span>
+                <p>Запрещено ПО, стиллеры, вирусы, фишинг.</p>
+                <div class="punishment-tag">Наказание: Безвозвратный Кик + ЧС</div>
+            </div>
+
+            <div class="rule-block severe interactive-block">
+                <span class="rule-title">1.3. Тяжкий запрещенный контент (18+)</span>
+                <p>ЦП, экстремизм, терроризм, шок-контент.</p>
+                <div class="punishment-tag">Наказание: Моментальный Кик + ЧС</div>
+            </div>
+
+            <div class="rule-block interactive-block">
+                <span class="rule-title">1.4. Правило здравого смысла</span>
+                <p>Администрация может наказать за действия, не описанные в правилах, если они наносят очевидный вред семье.</p>
+            </div>
+        </section>
+
+        <section id="rules-com">
+            <h2>Раздел 2. Коммуникация и Поведение</h2>
+            
+            <div class="rule-block interactive-block">
+                <span class="rule-title">2.1. Конфликты и климат</span>
+                <p>Запрещены провокации и токсичность внутри семьи.</p>
+                <div class="punishment-tag">Наказание: Устный пред. / Варн / Мут</div>
+            </div>
+
+            <div class="rule-block interactive-block">
+                <span class="rule-title">2.2. Неуважение</span>
+                <p>Запрещены оскорбления (родных, нации, религии), агрессивные споры, провокационные никнеймы.</p>
+                <div class="punishment-tag">Наказание: Варн + Мут / Смена ника</div>
+            </div>
+
+            <div class="rule-block interactive-block">
+                <span class="rule-title">2.3. Контент 18+ (NSFW)</span>
+                <p>Запрещено неуместное распространение эротики в общих чатах.</p>
+                <div class="punishment-tag">Наказание: Варн</div>
+            </div>
+        </section>
+
+        <section id="rules-rep">
+            <h2>Раздел 3. Репутация и Корыстные цели</h2>
+            
+            <div class="rule-block interactive-block">
+                <span class="rule-title">3.1. Реклама и Выгода</span>
+                <p>Запрещена несогласованная реклама и продажа услуг.</p>
+                <div class="punishment-tag">Наказание: Варн (+ Мут 5 дней)</div>
+            </div>
+
+            <div class="rule-block severe interactive-block">
+                <span class="rule-title">3.2. Саботаж и Подстрекательство</span>
+                <p>Призывы покинуть семью, переманивание в другие сквады.</p>
+                <div class="punishment-tag">Наказание: Безвозвратный Кик</div>
+            </div>
+
+            <div class="rule-block interactive-block">
+                <span class="rule-title">3.3. Репутация Семьи</span>
+                <p>Запрещены публичные конфликты с другими кланами, портящие имидж.</p>
+                <div class="punishment-tag">Наказание: Неснимаемый выговор / Кик</div>
+            </div>
+
+            <div class="rule-block interactive-block">
+                <span class="rule-title">3.4. Приглашения из ЧС</span>
+                <p>Инвайт людей из черного списка запрещен.</p>
+                <div class="punishment-tag">Наказание: Кик пригласившего</div>
+            </div>
+        </section>
+
+        <section id="rules-disc">
+            <h2>Раздел 4. Дисциплина и Актив</h2>
+            
+            <div class="rule-block interactive-block">
+                <span class="rule-title">4.1. Норма Актива</span>
+                <p>Неактив более 5 дней или пропуск МП без причины.</p>
+                <div class="punishment-tag">Наказание: Варн / Кик</div>
+            </div>
+
+            <div class="rule-block interactive-block">
+                <span class="rule-title">4.2. Отпуск</span>
+                <p>При невозможности зайти (учеба, работа) — предупредить лидера. Наказание по 4.1 не выдается.</p>
+            </div>
+
+            <div class="rule-block interactive-block">
+                <span class="rule-title">4.3. Помеха работе</span>
+                <p>Срыв наборов, спам в тикеты, помеха модераторам.</p>
+                <div class="punishment-tag">Наказание: Варн</div>
+            </div>
+        </section>
+
+        <section id="staff-reg">
+            <h2>Раздел 5. Регламент Staff</h2>
+            <div class="interactive-block">
+                <p style="font-size: 1.1em; color: #fff;">Модератор обязан быть хладнокровным и иметь доказательства (скрин/видео) на каждое наказание.</p>
+                <ul style="list-style: none; padding-left: 10px; margin-top: 20px;">
+                    <li style="margin-bottom: 15px;">🛡️ <strong>5.1. Игнор нарушений</strong> <br> <span style="color: #ff6b6b;">[Модер-Варн]</span></li>
+                    <li style="margin-bottom: 15px;">⚖️ <strong>5.2. Самосуд / Нет пруфов</strong> <br> <span style="color: #ff6b6b;">[Модер-Варн]</span></li>
+                    <li style="margin-bottom: 15px;">🤬 <strong>5.3. Abuse (Злоупотребление)</strong> <br> <span style="color: #ff0000; font-weight: bold;">[Модер-Варн / Снятие + ЧС]</span></li>
+                    <li style="margin-bottom: 15px;">❓ <strong>5.4. Неверное наказание</strong> <br> <span style="color: #ff6b6b;">[Устный выговор / Модер-Варн]</span></li>
+                    <li>📜 <strong>5.5. Нарушение правил семьи</strong> <br> <span style="color: #ff6b6b;">[Модер-Варн + обычное наказание]</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="structure">
+            <h2>👑 Состав и Обязанности</h2>
+            <div class="staff-container">
+                
+                <div class="staff-role role-king interactive-block">
+                    <h3>DarkSide King</h3>
+                    <div style="margin-bottom: 10px;"><span class="nickname">eucerinn</span> <span class="nickname">angelsaintt</span></div>
+                    <p style="color: #eee;"><strong>Обязанности:</strong> Полное управление семьей, принятие стратегических решений.</p>
+                </div>
+
+                <div class="staff-role role-intern interactive-block">
+                    <h3>DarkSide Intern</h3>
+                    <div style="margin-bottom: 10px;"><span class="nickname">Pashokkk</span></div>
+                    <p style="color: #eee;"><strong>Обязанности:</strong> Курирование всего состава модерации, контроль работы.</p>
+                </div>
+
+                <div class="staff-role role-gl interactive-block">
+                    <h3>Gl. Moderator</h3>
+                    <div style="margin-bottom: 10px;"><span class="nickname">metwi</span> <span class="nickname">zizabow</span></div>
+                    <p style="color: #eee;"><strong>Обязанности:</strong> Курирование Старших модераторов, проведение наборов.</p>
+                </div>
+
+                <div class="staff-role role-st interactive-block">
+                    <h3>St. Moderator</h3>
+                    <div style="margin-bottom: 10px;"><span class="nickname">Sasha_Proctatim</span></div>
+                    <p style="color: #eee;"><strong>Обязанности:</strong> Курирование Младших модераторов, слежка за чатами, наборы.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="join">
+            <h2>🚪 Как вступить в DarkSide</h2>
+            <div class="join-box interactive-block">
+                <span class="status-badge">🟢 Заявки на модерацию ОТКРЫТЫ</span>
+                <p style="font-size: 1.2em; color: #fff;">Чтобы попасть в сквад, необходимо пройти <strong>обзвон в Discord</strong> вместе с составом.</p>
+                <p>Мы ищем адекватных и активных людей.</p>
+                
+                <div style="margin-top: 30px;">
+                    <a href="https://t.me/+QbbLJn0SXlY4ZTUy" class="btn ripple-link">Telegram Чат</a>
+                    <a href="https://discord.com/invite/USMnynDHZy" class="btn ripple-link">Discord Сервер</a>
+                </div>
+            </div>
+        </section>
+
+        <footer style="margin-top: 80px; border-top: 1px solid #222; padding-top: 30px; padding-bottom: 30px; text-align: center; color: #555; font-size: 14px;">
+            &copy; 2025 DarkSide Family. Developed by <a href="https://t.me/eucerinn" style="color: #fff; text-decoration: none; font-weight: bold; margin-left: 5px;">Eucerinn</a>
+        </footer>
+
+    </main>
+
+    <script>
+        function createRipple(event) {
+            const button = event.currentTarget;
+            const circle = document.createElement("span");
+            const diameter = Math.max(button.clientWidth, button.clientHeight);
+            const radius = diameter / 2;
+
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${event.clientX - button.getBoundingClientRect().left - radius}px`;
+            circle.style.top = `${event.clientY - button.getBoundingClientRect().top - radius}px`;
+            circle.classList.add("ripple");
+
+            const existingRipple = button.querySelector(".ripple");
+            if (existingRipple) {
+                existingRipple.remove();
+            }
+
+            button.appendChild(circle);
+        }
+        const buttons = document.querySelectorAll('.ripple-link');
+        for (const button of buttons) {
+            button.addEventListener('click', createRipple);
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const sections = document.querySelectorAll('section');
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            document.querySelectorAll('.nav-links a').forEach(li => {
+                li.classList.remove('active');
+                if (li.getAttribute('href').includes(current)) {
+                    li.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
